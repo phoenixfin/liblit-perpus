@@ -1,0 +1,18 @@
+HTTP/1.1 303 See Other
+Date: Sat, 15 Aug 2026 09:19:29 GMT
+Content-Type: text/html; charset=UTF-8
+Content-Length: 0
+Connection: keep-alive
+X-Powered-By: PHP/8.2.30
+Cache-Control: no-cache, no-store, max-age=0, must-revalidate
+set-cookie: kelola=6b0db1566ef7102b8c05ad188455d06a; Path=/; Expires=Sat, 15 Aug 2026 17:19:29 GMT; Max-Age=28800; HttpOnly; SameSite=lax; secure
+Location: /src/kelola
+platform: hostinger
+panel: hpanel
+Content-Security-Policy: upgrade-insecure-requests
+Server: hcdn
+alt-svc: h3=":443"; ma=86400
+x-hcdn-request-id: 7369516583db5bd97ab2b9ec5833421f-dci-edge4
+x-hcdn-cache-status: DYNAMIC
+x-hcdn-upstream-rt: 0.013
+
