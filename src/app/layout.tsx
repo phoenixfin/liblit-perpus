@@ -69,9 +69,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <p className="text-4xl">🔌</p>
             <h1 className="mt-3 text-xl font-bold">Situs perpus belum tersambung ke hub</h1>
             <p className="mt-2 text-sm" style={{ color: "var(--muted)" }}>
-              Setel <code>HUB_API</code> dan <code>LIBRARY_KEY</code> di <code>.env.local</code>{" "}
-              (kunci API didapat dari Admin Aliansi di lib.literasibandung.id), lalu muat ulang.
+              Pengurus: periksa berkas pengaturan (<code>HUB_API</code> dan <code>LIBRARY_KEY</code>) di hosting, lalu deploy ulang.
             </p>
+            <p className="mt-4 text-sm"><a href={`${CENTRAL}/pasang/mulai`} className="font-semibold underline">Buka panduan pemasangan langkah demi langkah</a></p>
           </div>
         </body>
       </html>

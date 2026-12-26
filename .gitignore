@@ -49,3 +49,8 @@ next-env.d.ts
 /deploy/env
 /deploy/*.zip
 /public/covers/
+
+# sisa uji curl
+cj.txt
+hdr.txt
+resp.html
