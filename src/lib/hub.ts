@@ -67,6 +67,7 @@ export type MastersData = {
 };
 
 export type BiblioDetail = {
+  localClass?: { id: string; code: string; name: string } | null;
   biblio: {
     id: string; title: string; subtitle: string | null; sor: string | null; authors: string;
     isbn: string | null; edition: string | null; publisher: string | null; pubPlace: string | null;
@@ -155,6 +156,14 @@ export const isbnLookup = (isbn: string) => hub<{ meta?: IsbnMeta; error?: strin
 export const getBiblioDetail = (id: string) => hub<BiblioDetail>(`/catalog/${id}`);
 export const editBiblio = (id: string, body: unknown) =>
   hub<{ ok: boolean }>(`/catalog/${id}`, { method: "PUT", body: JSON.stringify(body) });
+
+// Klasifikasi lokal perpus (klasifikasi pusat = DDC pada biblio bersama)
+export type LocalClass = { id: string; code: string; name: string; ddc: string | null; count: number };
+export const getLocalClasses = () => hub<{ classes: LocalClass[] }>("/local-classes");
+export const manageLocalClass = (body: unknown) => hub<{ classes?: LocalClass[]; assigned?: number; ok?: boolean }>("/local-classes", { method: "POST", body: JSON.stringify(body) });
+export type LibEvent = { id: string; title: string; description: string | null; location: string | null; startsAt: string; endsAt: string | null; url: string | null; isPublished: boolean };
+export const getEvents = (all = false) => hub<{ events: LibEvent[] }>(`/events${all ? "?all=1" : ""}`);
+export const manageEvent = (body: unknown) => hub<{ events: LibEvent[] }>("/events", { method: "POST", body: JSON.stringify(body) });
 
 export const getMasters = () => hub<MastersData>("/masters");
 export const manageMasters = (body: unknown) => hub<MastersData>("/masters", { method: "POST", body: JSON.stringify(body) });

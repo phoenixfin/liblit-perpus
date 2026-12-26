@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { can } from "@/lib/auth-site";
+import { assignClassAction } from "@/app/kelola/actions";
 import { notFound } from "next/navigation";
-import { getBiblioDetail, listCatalog } from "@/lib/hub";
+import { getBiblioDetail, getLocalClasses, listCatalog } from "@/lib/hub";
 import { getMemberSession } from "@/lib/member-session";
 import { ReserveButton } from "@/components/ReserveButton";
 import { SaveToList } from "@/components/SaveToList";
@@ -29,6 +31,7 @@ export default async function BukuDetailPage({ params }: { params: Promise<{ id:
   const seed = (b.subjects ?? "").split(/[;,\n]/)[0]?.trim() || b.authors.split(/[;,]/)[0]?.trim() || "";
   const related = seed ? (await listCatalog(seed, 12, 0).catch(() => ({ items: [] }))).items.map((x) => x.biblio).filter((x, i, a) => x.id !== b.id && a.findIndex((y) => y.id === x.id) === i).slice(0, 6) : [];
   const loggedIn = (await getMemberSession()) != null;
+  const classes = (await can("koleksi")) ? (await getLocalClasses().catch(() => ({ classes: [] }))).classes : [];
   const mediaFields = (() => {
     if (!b.mediaData) return [];
     let obj: Record<string, string> = {};
@@ -55,6 +58,18 @@ export default async function BukuDetailPage({ params }: { params: Promise<{ id:
           {b.isLocalIndie && <span className="chip ml-1" style={{ background: "color-mix(in srgb, var(--accent) 15%, transparent)", color: "var(--accent)" }}>Indie/lokal</span>}
           <h1 className="display mt-2 text-3xl font-bold leading-tight">{b.title}{b.subtitle ? <span className="font-normal" style={{ color: "var(--muted)" }}> : {b.subtitle}</span> : null}</h1>
           <p className="mt-1 text-sm" style={{ color: "var(--muted)" }}>{authorsLine || "—"}</p>
+
+          {classes.length > 0 && (
+            <form action={assignClassAction} className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+              <input type="hidden" name="biblioId" value={b.id} />
+              <label className="font-semibold" htmlFor="classId">Kelas lokal</label>
+              <select id="classId" name="classId" defaultValue={detail.localClass?.id ?? ""} className="input !w-auto" key={detail.localClass?.id ?? ""}>
+                <option value="">—</option>
+                {classes.map((c) => <option key={c.id} value={c.id}>{c.code} · {c.name}</option>)}
+              </select>
+              <button className="btn-secondary !py-1.5" type="submit">Simpan</button>
+            </form>
+          )}
 
           <div className="mt-3">
             <span className="chip" style={detail.availability.available > 0
@@ -129,8 +144,9 @@ export default async function BukuDetailPage({ params }: { params: Promise<{ id:
           <Row label="Deskripsi fisik" value={b.collation} />
           <Row label="ISBN/ISSN" value={b.isbn} />
           <Row label="Bahasa" value={b.language} />
+          <Row label="Klasifikasi perpustakaan" value={detail.localClass ? `${detail.localClass.code} · ${detail.localClass.name}` : null} />
+          <Row label="Klasifikasi pusat (DDC)" value={b.ddc} />
           <Row label="Klasifikasi" value={b.classification} />
-          <Row label="DDC" value={b.ddc} />
           <Row label="No. panggil" value={b.callNumber} />
           <Row label="Tipe konten" value={b.contentType} />
           <Row label="Tipe media" value={b.mediaType} />

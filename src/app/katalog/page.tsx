@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { opacSearch, getMasters, type OpacTitle } from "@/lib/hub";
+import { opacSearch, getMasters, getLocalClasses, type OpacTitle } from "@/lib/hub";
 import { getT } from "@/lib/i18n";
 import { BookCover } from "@/components/BookCover";
 import { Icon } from "@/components/Icon";
@@ -18,11 +18,12 @@ export default async function KatalogPage({ searchParams }: { searchParams: Prom
   const sort = SORTS.some(([k]) => k === sp.sort) ? sp.sort! : "newest";
   const ddc = /^\d$/.test(sp.ddc ?? "") ? sp.ddc! : "";
   const onlyAvail = sp.available === "1";
-  const params = { q, ...adv, sort, ddc, available: onlyAvail ? "1" : "" };
+  const lclass = sp.lclass ?? "";
+  const params = { q, ...adv, sort, ddc, lclass, available: onlyAvail ? "1" : "" };
   const perPage = 24;
   const page = Math.max(1, parseInt(sp.page ?? "1", 10) || 1);
 
-  const [result, masters] = await Promise.all([opacSearch(params, perPage, (page - 1) * perPage), getMasters()]);
+  const [result, masters, classes] = await Promise.all([opacSearch(params, perPage, (page - 1) * perPage), getMasters(), getLocalClasses().then((r) => r.classes.filter((c) => c.count > 0)).catch(() => [])]);
   const totalPages = Math.max(1, Math.ceil(result.total / perPage));
   const href = (over: Record<string, string | undefined>) => {
     const u = new URLSearchParams();
@@ -76,6 +77,13 @@ export default async function KatalogPage({ searchParams }: { searchParams: Prom
               {onlyAvail && <Icon name="check" size={14} />}{t("Hanya yang tersedia")}
             </Link>
           </div>
+          {classes.length > 0 && (
+            <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t pt-3 text-[13px]" style={{ borderColor: "var(--line)" }}>
+              <span className="mr-1 text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--muted)" }}>{t("Kelas perpustakaan")}</span>
+              <Link href={href({ lclass: "", page: "1" })} className="rounded-full border px-3 py-1" style={pill(!lclass)}>{t("Semua")}</Link>
+              {classes.map((c) => <Link key={c.id} href={href({ lclass: c.id, page: "1" })} className="rounded-full border px-3 py-1" style={pill(lclass === c.id)}>{c.name}</Link>)}
+            </div>
+          )}
           <div className="mt-3 flex flex-wrap gap-1.5 border-t pt-3 text-[13px]" style={{ borderColor: "var(--line)" }}>
             <Link href={href({ ddc: "", page: "1" })} className="rounded-full border px-3 py-1" style={pill(!ddc)}>{t("Semua subjek")}</Link>
             {DDC.map(([d, n]) => <Link key={d} href={href({ ddc: d, page: "1" })} className="rounded-full border px-3 py-1" style={pill(ddc === d)}>{t(n)}</Link>)}

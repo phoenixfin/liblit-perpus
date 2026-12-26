@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getConfig, getHome, getCards } from "@/lib/hub";
+import { getConfig, getHome, getEvents, getCards } from "@/lib/hub";
 import { asset } from "@/lib/asset";
 import { cleanCarousel } from "@/lib/carousel";
 import { cleanHome, hasContact, type SectionKey, type ServiceKey } from "@/lib/homeconfig";
@@ -34,7 +34,7 @@ function SectionHead({ eyebrow, title, href, more }: { eyebrow?: string; title: 
 }
 
 export default async function HomePage() {
-  const [cfg, home, t] = await Promise.all([getConfig(), getHome(), getT()]);
+  const [cfg, home, t, agenda] = await Promise.all([getConfig(), getHome(), getT(), getEvents().then((r) => r.events.slice(0, 3)).catch(() => [])]);
   const name = cfg.theme.name || cfg.library.name;
   const hc = cleanHome(cfg.theme.home);
   const dz = cleanDesign(cfg.theme);
@@ -422,6 +422,24 @@ export default async function HomePage() {
         }
         return sections[x.key as SectionKey] || null;
       })}
+
+      {agenda.length > 0 && (
+        <section className="sec mx-auto max-w-6xl px-4">
+          <p className="eyebrow">{t("Agenda")}</p>
+          <h2 className="section-title mt-1">{t("Kegiatan mendatang")}</h2>
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            {agenda.map((e) => (
+              <article key={e.id} className="tile">
+                <p className="text-xs font-semibold" style={{ color: "var(--accent)" }}>{new Date(e.startsAt).toLocaleString("id-ID", { dateStyle: "full", timeStyle: "short", timeZone: "Asia/Jakarta" })}</p>
+                <p className="display mt-2 text-lg font-bold">{e.title}</p>
+                {e.location && <p className="text-sm" style={{ color: "var(--muted)" }}>{e.location}</p>}
+                {e.description && <p className="mt-2 line-clamp-3 text-sm">{e.description}</p>}
+                {e.url && <a href={e.url} target="_blank" rel="noreferrer" className="mt-2 inline-block text-sm font-semibold" style={{ color: "var(--primary)" }}>{t("Info selengkapnya")}</a>}
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

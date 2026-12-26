@@ -7,6 +7,7 @@ import {
   listCatalog, saveConfig, addBook, editBiblio, manageMasters, searchAuthorities, isbnLookup, importMarc, manageItem,
   searchMembers, getMemberSession, manageMember, manageMemberType, manageLoanRule, manageHoliday, circulate, importCsv,
   manageSerial, manageStocktake, manageStaff, totpCall, deleteReview, manageRequest, moderateReview, bulkMembers, purgeOrphans, waTest,
+  manageLocalClass, manageEvent,
 } from "@/lib/hub";
 import type { CatalogConfig, CustomField, ThemeConfig } from "@/lib/types";
 import { getT } from "@/lib/i18n";
@@ -997,4 +998,54 @@ export async function testWaAction(_prev: State, formData: FormData): Promise<St
     const r = await waTest(String(formData.get("phone") ?? ""));
     return r.error ? { error: r.error } : { message: "Pesan uji terkirim ke nomor itu ✅" };
   } catch (e) { return { error: (e as Error).message }; }
+}
+
+// ---------- Klasifikasi lokal ----------
+export async function saveLocalClassAction(_prev: State, formData: FormData): Promise<State> {
+  await guard("koleksi");
+  const f = (k: string) => String(formData.get(k) ?? "");
+  try { await manageLocalClass({ op: "save", id: f("id"), code: f("code"), name: f("name"), ddc: f("ddc") }); }
+  catch (e) { return { error: (e as Error).message }; }
+  revalidatePath("/kelola/klasifikasi");
+  return { message: (await getT())("Tersimpan.") };
+}
+
+export async function delLocalClassAction(formData: FormData): Promise<void> {
+  await guard("koleksi");
+  await manageLocalClass({ op: "del", id: String(formData.get("id") ?? "") });
+  revalidatePath("/kelola/klasifikasi");
+}
+
+export async function autoClassAction(_prev: State): Promise<State> {
+  await guard("koleksi");
+  const t = await getT();
+  try {
+    const r = await manageLocalClass({ op: "auto" });
+    revalidatePath("/kelola/klasifikasi");
+    return { message: t("{n} judul diberi kelas lokal.", { n: r.assigned ?? 0 }) };
+  } catch (e) { return { error: (e as Error).message }; }
+}
+
+export async function assignClassAction(formData: FormData): Promise<void> {
+  await guard("koleksi");
+  const biblioId = String(formData.get("biblioId") ?? "");
+  await manageLocalClass({ op: "assign", biblioId, classId: String(formData.get("classId") ?? "") });
+  revalidatePath(`/buku/${biblioId}`);
+}
+
+// ---------- Agenda ----------
+export async function saveEventAction(_prev: State, formData: FormData): Promise<State> {
+  await adminGuard();
+  const body = Object.fromEntries(["title", "startsAt", "endsAt", "location", "description", "url"].map((k) => [k, String(formData.get(k) ?? "")]));
+  try { await manageEvent(body); } catch (e) { return { error: (e as Error).message }; }
+  revalidatePath("/kelola/agenda");
+  revalidatePath("/");
+  return { message: (await getT())("Tersimpan.") };
+}
+
+export async function delEventAction(formData: FormData): Promise<void> {
+  await adminGuard();
+  await manageEvent({ op: "del", id: String(formData.get("id") ?? "") });
+  revalidatePath("/kelola/agenda");
+  revalidatePath("/");
 }

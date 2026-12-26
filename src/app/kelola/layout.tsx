@@ -15,6 +15,7 @@ const GROUPS: { title: Key | ""; tabs: Tab[] }[] = [
     ["/kelola/impor", "tab.io", undefined, "koleksi"],
     ["/kelola/sru", "tab.sru", undefined, "koleksi"],
     ["/kelola/otoritas", "tab.authority", undefined, "koleksi"],
+    ["/kelola/klasifikasi", "tab.class", undefined, "koleksi"],
     ["/kelola/katalogisasi", "tab.cataloging", true, undefined],
   ] },
   { title: "grp.inventory", tabs: [
@@ -39,6 +40,7 @@ const GROUPS: { title: Key | ""; tabs: Tab[] }[] = [
   { title: "grp.site", tabs: [
     ["/kelola/beranda", "tab.home", true, undefined],
     ["/kelola/halaman", "tab.pages", true, undefined],
+    ["/kelola/agenda", "tab.events", true, undefined],
     ["/kelola/tema", "tab.theme", true, undefined],
   ] },
   { title: "grp.admin", tabs: [["/kelola/staf", "tab.staff", true, undefined], ["/kelola/log", "tab.log", true, undefined]] },
